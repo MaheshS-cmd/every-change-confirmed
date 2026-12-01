@@ -1,0 +1,995 @@
+{
+  "name": "WF1 Log The Change",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Log a change · Halcyon Cay",
+        "formDescription": "One change per form. Each department it affects must confirm it.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "BEO Number",
+              "fieldType": "number",
+              "placeholder": "5119",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What Changed",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Guest count"
+                  },
+                  {
+                    "option": "Dietary / allergen"
+                  },
+                  {
+                    "option": "Timing"
+                  },
+                  {
+                    "option": "Menu"
+                  },
+                  {
+                    "option": "Room / setup"
+                  },
+                  {
+                    "option": "Weather call"
+                  },
+                  {
+                    "option": "AV"
+                  },
+                  {
+                    "option": "Beverage"
+                  },
+                  {
+                    "option": "Cancellation"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Old Value",
+              "placeholder": "140",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "New Value",
+              "placeholder": "152",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Details",
+              "fieldType": "textarea",
+              "placeholder": "Who asked, and how it was confirmed"
+            },
+            {
+              "fieldLabel": "Your Name",
+              "placeholder": "Leah Moss",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cfe4ee7e-ba65-4724-9487-255c27fd289b",
+      "name": "Change Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Halcyon Cay Event Change Control mock data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Events",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "BEO_No",
+              "lookupValue": "={{ $json['BEO Number'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7597041f-b94b-4043-942a-6ec052ecc4b9",
+      "name": "Find BEO",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        96
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "82536b6a-0d26-4926-96f0-cb33308eb4d1",
+              "leftValue": "={{ String($json.BEO_No ?? '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1b0e5d20-edcc-4949-8581-95965142dde3",
+      "name": "Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "26669b47-9da3-4ed5-bb67-4186415cdaa4",
+              "name": "BEO_No",
+              "value": "={{ $json.BEO_No }}",
+              "type": "number"
+            },
+            {
+              "id": "e2fb32ea-496a-449e-b293-c033d031d74b",
+              "name": "Rev",
+              "value": "={{ Number($json.Rev) + 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "a11985cf-27d5-4eaa-86b9-71fdb7fa017b",
+              "name": "Last_Changed",
+              "value": "={{ $now.setZone('America/Nassau').toFormat('yyyy-MM-dd HH:mm') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "eb9c9237-5623-4915-bf04-002c6faf8856",
+      "name": "Next Revision",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Halcyon Cay Event Change Control mock data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Events",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "BEO_No": "={{ $json.BEO_No }}",
+            "Rev": "={{ $json.Rev }}",
+            "Last_Changed": "={{ $json.Last_Changed }}"
+          },
+          "matchingColumns": [
+            "BEO_No"
+          ],
+          "schema": [
+            {
+              "id": "BEO_No",
+              "displayName": "BEO_No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rev",
+              "displayName": "Rev",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Event_Date",
+              "displayName": "Event_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Start",
+              "displayName": "Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "End",
+              "displayName": "End",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Event_Name",
+              "displayName": "Event_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Account",
+              "displayName": "Account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Group_Code",
+              "displayName": "Group_Code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Function_Room",
+              "displayName": "Function_Room",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Weather_Backup",
+              "displayName": "Weather_Backup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Setup",
+              "displayName": "Setup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Gtd_Pax",
+              "displayName": "Gtd_Pax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Exp_Pax",
+              "displayName": "Exp_Pax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Menu",
+              "displayName": "Menu",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Dietary",
+              "displayName": "Dietary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Beverage",
+              "displayName": "Beverage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AV",
+              "displayName": "AV",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Catering_Manager",
+              "displayName": "Catering_Manager",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last_Changed",
+              "displayName": "Last_Changed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b07d742d-d563-407a-bfea-110ac4b0a9d5",
+      "name": "Update Events",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e8df970e-408b-4c98-bceb-bfb9a032d4bd",
+              "name": "Change_ID",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "e059543a-36f0-4b8c-a588-1b919c61c811",
+              "name": "Logged_At",
+              "value": "={{ $now.setZone('America/Nassau').toFormat('yyyy-MM-dd HH:mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "7928466e-ee8e-4496-9e85-eee984d3675f",
+              "name": "Logged_By",
+              "value": "={{ $('Change Form').item.json['Your Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "8f1f7b43-45b4-41b5-a89a-743a1d6f2dc4",
+              "name": "BEO_No",
+              "value": "={{ $('Find BEO').item.json.BEO_No }}",
+              "type": "string"
+            },
+            {
+              "id": "1165e7e4-8a8d-46e9-bc9c-03927acb20ba",
+              "name": "Event_Name",
+              "value": "={{ $('Find BEO').item.json.Event_Name }}",
+              "type": "string"
+            },
+            {
+              "id": "48508610-59b2-476c-835f-e45f1d990fcc",
+              "name": "Change_Type",
+              "value": "={{ $('Change Form').item.json['What Changed'] }}",
+              "type": "string"
+            },
+            {
+              "id": "89f3a071-7a63-4366-a4ab-6917f3f9172d",
+              "name": "Old_Value",
+              "value": "={{ $('Change Form').item.json['Old Value'] }}",
+              "type": "string"
+            },
+            {
+              "id": "b6ad2499-c72d-4696-a9f7-4abfd3f704f9",
+              "name": "New_Value",
+              "value": "={{ $('Change Form').item.json['New Value'] }}",
+              "type": "string"
+            },
+            {
+              "id": "eeb05648-b346-4588-914b-28278a502428",
+              "name": "Details",
+              "value": "={{ $('Change Form').item.json['Details'] }}",
+              "type": "string"
+            },
+            {
+              "id": "cb34ccdf-ca54-4b33-b284-ce65c6c4d5da",
+              "name": "New_Rev",
+              "value": "={{ $('Next Revision').item.json.Rev }}",
+              "type": "string"
+            },
+            {
+              "id": "3f37e80f-f1bc-44d9-881d-94c6859b7cd1",
+              "name": "Summary",
+              "value": "=BEO {{ $('Find BEO').item.json.BEO_No }} rev {{ $('Next Revision').item.json.Rev }} · {{ $('Find BEO').item.json.Event_Name }} · {{ $('Change Form').item.json['What Changed'] }}: {{ $('Change Form').item.json['Old Value'] }} → {{ $('Change Form').item.json['New Value'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fb42b87a-0086-4334-8152-ce034b688441",
+      "name": "Log Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Halcyon Cay Event Change Control mock data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Change_Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Change_ID",
+              "displayName": "Change_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Logged_At",
+              "displayName": "Logged_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Logged_By",
+              "displayName": "Logged_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "BEO_No",
+              "displayName": "BEO_No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Event_Name",
+              "displayName": "Event_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Change_Type",
+              "displayName": "Change_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Old_Value",
+              "displayName": "Old_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "New_Value",
+              "displayName": "New_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Details",
+              "displayName": "Details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "New_Rev",
+              "displayName": "New_Rev",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "692fbe02-395f-44fe-862c-496a0c977a9c",
+      "name": "Add to Change Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1344,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Halcyon Cay Event Change Control mock data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Routing",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Change_Type",
+              "lookupValue": "={{ $('Log Row').item.json.Change_Type }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": false
+        }
+      },
+      "id": "e4f3b1d2-511c-45d5-9918-e2a37f3db332",
+      "name": "Get Departments",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1568,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Halcyon Cay Event Change Control mock data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Department_Contacts",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Department",
+              "lookupValue": "={{ $json.Department }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8f31413c-9f9d-484f-a173-68a9e5706220",
+      "name": "Get Contact",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1792,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "WF2 Confirm or Escalate"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Change_ID": "={{ $('Log Row').first().json.Change_ID }}",
+            "BEO_No": "={{ $('Log Row').first().json.BEO_No }}",
+            "Rev": "={{ $('Log Row').first().json.New_Rev }}",
+            "Department": "={{ $json.Department }}",
+            "Contact": "={{ $json.Contact }}",
+            "Chat_ID": "={{ String($json.Chat_ID) }}",
+            "Message": "=For {{ $json.Department }} · {{ $json.Contact }}: {{ $('Log Row').first().json.Summary }}. {{ $('Log Row').first().json.Details }}",
+            "Slot": "={{ String($itemIndex) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Change_ID",
+              "displayName": "Change_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "BEO_No",
+              "displayName": "BEO_No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Rev",
+              "displayName": "Rev",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Contact",
+              "displayName": "Contact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Chat_ID",
+              "displayName": "Chat_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Slot",
+              "displayName": "Slot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "3deb727b-a8a7-4202-a87e-02b857e96a8b",
+      "name": "Start WF2",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2016,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Logged",
+        "completionMessage": "={{ $('Log Row').first().json.Summary }}. Each department it affects has 15 minutes to confirm.",
+        "options": {}
+      },
+      "id": "b8913744-0903-4afe-a453-dbf75c3ec267",
+      "name": "Logged Page",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1568,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Not Found",
+        "completionMessage": "=Nothing was logged. Check BEO number {{ $('Change Form').item.json['BEO Number'] }} and try again.",
+        "options": {}
+      },
+      "id": "59028aaf-e80d-44b2-8522-4c452f049839",
+      "name": "Not Found Page",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        672,
+        192
+      ]
+    }
+  ],
+  "connections": {
+    "Change Form": {
+      "main": [
+        [
+          {
+            "node": "Find BEO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find BEO": {
+      "main": [
+        [
+          {
+            "node": "Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found?": {
+      "main": [
+        [
+          {
+            "node": "Next Revision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not Found Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Next Revision": {
+      "main": [
+        [
+          {
+            "node": "Update Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Events": {
+      "main": [
+        [
+          {
+            "node": "Log Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Row": {
+      "main": [
+        [
+          {
+            "node": "Add to Change Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to Change Log": {
+      "main": [
+        [
+          {
+            "node": "Get Departments",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Logged Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Departments": {
+      "main": [
+        [
+          {
+            "node": "Get Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Contact": {
+      "main": [
+        [
+          {
+            "node": "Start WF2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Nassau",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "nodeGroups": [],
+  "pinData": {}
+}

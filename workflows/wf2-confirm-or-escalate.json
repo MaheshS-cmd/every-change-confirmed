@@ -1,0 +1,463 @@
+{
+  "name": "WF2 Confirm or Escalate",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "Change_ID"
+            },
+            {
+              "name": "BEO_No"
+            },
+            {
+              "name": "Rev"
+            },
+            {
+              "name": "Department"
+            },
+            {
+              "name": "Contact"
+            },
+            {
+              "name": "Chat_ID"
+            },
+            {
+              "name": "Message"
+            },
+            {
+              "name": "Slot"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "841b0165-cd96-4eab-9bab-57a399262ff9",
+      "name": "Task"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $json.Chat_ID }}",
+        "message": "={{ $json.Message }}",
+        "approvalOptions": {
+          "values": {
+            "approveLabel": "Confirm"
+          }
+        },
+        "chatApproval": true,
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 15,
+              "resumeUnit": "minutes"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8a414cdd-3038-48b9-a58a-8ecf3b710b79",
+      "name": "Ask To Confirm"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "91b32c90-3bc9-471c-b543-62cc0fa3f5f9",
+              "leftValue": "={{ $json.data?.approved === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "69f9ac50-5a78-4d0b-8f58-7c2b57e66c19",
+      "name": "Confirmed?"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Halcyon Cay Event Change Control mock data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Ack_Tasks",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Change_ID": "={{ $('Task').item.json.Change_ID }}",
+            "BEO_No": "={{ $('Task').item.json.BEO_No }}",
+            "Department": "={{ $('Task').item.json.Department }}",
+            "Rev": "={{ $('Task').item.json.Rev }}",
+            "Contact": "={{ $('Task').item.json.Contact }}",
+            "Result": "Confirmed",
+            "Recorded_At": "={{ $now.setZone('America/Nassau').toFormat('yyyy-MM-dd HH:mm') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Change_ID",
+              "displayName": "Change_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "BEO_No",
+              "displayName": "BEO_No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rev",
+              "displayName": "Rev",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Contact",
+              "displayName": "Contact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Result",
+              "displayName": "Result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recorded_At",
+              "displayName": "Recorded_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        -128
+      ],
+      "id": "79944a9c-1d27-4f52-893b-a44c815d918e",
+      "name": "Record Confirmed"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Halcyon Cay Event Change Control mock data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Department_Contacts",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Department",
+              "lookupValue": "Duty Manager"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        128
+      ],
+      "id": "0873516f-75f0-4fd7-aefa-248e218906fc",
+      "name": "Find Duty Manager"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Task').item.json.Chat_ID }}",
+        "text": "=No reply in 15 min from {{ $('Task').item.json.Department }} ({{ $('Task').item.json.Contact }}). Please call them about: {{ $('Task').item.json.Message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        128
+      ],
+      "id": "2176f40a-735d-474c-8942-de691be68d04",
+      "name": "Alert Duty Manager"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Halcyon Cay Event Change Control mock data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Ack_Tasks",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Change_ID": "={{ $('Task').item.json.Change_ID }}",
+            "BEO_No": "={{ $('Task').item.json.BEO_No }}",
+            "Department": "={{ $('Task').item.json.Department }}",
+            "Rev": "={{ $('Task').item.json.Rev }}",
+            "Contact": "={{ $('Task').item.json.Contact }}",
+            "Result": "No Reply, Duty Manager Alerted!",
+            "Recorded_At": "={{ $now.setZone('America/Nassau').toFormat('yyyy-MM-dd HH:mm') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Change_ID",
+              "displayName": "Change_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "BEO_No",
+              "displayName": "BEO_No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rev",
+              "displayName": "Rev",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Contact",
+              "displayName": "Contact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Result",
+              "displayName": "Result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recorded_At",
+              "displayName": "Recorded_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1296,
+        128
+      ],
+      "id": "7fdaee5d-2e64-495b-a801-05568d853632",
+      "name": "Record No Reply!"
+    },
+    {
+      "parameters": {
+        "amount": "={{ Number($('Task').item.json.Slot) * 3 + 1 }}"
+      },
+      "id": "d6db395b-0a47-4dd7-bc17-76051ea493a7",
+      "name": "Stagger Record",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Task": {
+      "main": [
+        [
+          {
+            "node": "Ask To Confirm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask To Confirm": {
+      "main": [
+        [
+          {
+            "node": "Stagger Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmed?": {
+      "main": [
+        [
+          {
+            "node": "Record Confirmed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find Duty Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Duty Manager": {
+      "main": [
+        [
+          {
+            "node": "Alert Duty Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Duty Manager": {
+      "main": [
+        [
+          {
+            "node": "Record No Reply!",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stagger Record": {
+      "main": [
+        [
+          {
+            "node": "Confirmed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Nassau",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "nodeGroups": [],
+  "pinData": {}
+}
