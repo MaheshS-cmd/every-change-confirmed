@@ -119,3 +119,11 @@ A four-week trial on the busiest event weeks, using records the hotel already ke
 4. Publish WF3 and set it as the error workflow on WF1 and WF2, then publish WF2 and WF1.
 
 The files contain no credentials, sheet IDs or chat IDs.
+
+---
+
+**Hospitality automation portfolio:** three projects built on the same fictional resort, Halcyon Cay.
+
+1. [Every Change Confirmed](https://github.com/MaheshS-cmd/every-change-confirmed): closed-loop event change alerts, built with n8n *(this project)*
+2. [Ask Once](https://github.com/MaheshS-cmd/ask-once): in-room guest requests, built with Power Automate
+3. [Know Before You Quote](https://github.com/MaheshS-cmd/know-before-you-quote): tonight's rates and the comp set for the front office and duty manager, built with Power Automate
