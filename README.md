@@ -13,11 +13,11 @@
 
 *35-second cut, sped up. [Full demo video (96 s)](images/demo.mp4).*
 
-## Why I built this
+## Why this problem
 
-As an Assistant Front Office Manager and duty manager, part of my job was making sure everything on the day's group memos and BEOs was delivered. At my last hotel, changes reached the operation by email. Other hotels use reprinted BEOs, group chats or a word in the corridor. Most days that works. On the busiest days, with the hotel full and every function room booked, that's exactly when a change goes unnoticed. This project closes that gap with the automation skills I've been building.
+In most hotels, a change to a group or event reaches the operation by email, a reprinted BEO, a group chat or a word in the corridor. Most days that works. On the busiest days, with the hotel full and every function room booked, that's exactly when a change goes unnoticed. The design draws on my front office and duty manager experience, where making sure every group memo and BEO was delivered was part of the job.
 
-## Where changes leak today
+### Where changes leak today
 
 | How the change travels | Where it can leak |
 |---|---|
@@ -62,6 +62,7 @@ None of these methods confirms that the right person got the change, or raises t
 | Steps | 22 standard n8n nodes, no custom code |
 | Change types | 9, each routed to between 2 and 7 departments |
 | Test data | A fictional resort: 20 BEOs over one week, 9 department contacts |
+| Who owns it | Events and sales log the changes; each department head confirms; the duty manager covers anything unconfirmed |
 | Testing | 7 scenarios, all passed |
 
 ## How it's built
@@ -94,6 +95,22 @@ None of these methods confirms that the right person got the change, or raises t
 - **A number isn't text.** Chat IDs came out of the sheet as numbers while WF2 expected text, so the hand-off failed until I converted them.
 - **The test link runs the draft.** n8n's test form runs the latest edits; the live form runs the last published version. The files in this repo are the tested draft.
 
+## What a hotel would change
+
+- **The channel:** the messaging app IT approves, such as Teams.
+- **The event list:** read from the sales and catering system (such as OPERA Cloud Sales and Event Management or Delphi) where the vendor offers an API.
+- **The contacts:** taken from the duty rota by shift, not one fixed person per department.
+- **The records:** kept in a system the hotel already audits, for as long as its data policy allows.
+
+## How a hotel would measure it
+
+A four-week trial on the busiest event weeks, using records the hotel already keeps:
+
+1. Changes confirmed by every department within 15 minutes, from the change log.
+2. Escalations to the duty manager per week, which should fall as departments get used to confirming.
+3. Functions with a missed-change problem raised at the BEO meeting or the post-event review.
+4. Client complaints or credits given on functions.
+
 ## Run it yourself
 
 1. Import the three files in `workflows/` into n8n (workflow menu → Import from file).
@@ -102,10 +119,3 @@ None of these methods confirms that the right person got the change, or raises t
 4. Publish WF3 and set it as the error workflow on WF1 and WF2, then publish WF2 and WF1.
 
 The files contain no credentials, sheet IDs or chat IDs.
-
-## What a hotel would change
-
-- **The channel:** the messaging app IT approves, such as Teams.
-- **The event list:** read from the sales and catering system (such as OPERA Cloud Sales and Event Management or Delphi) where the vendor offers an API.
-- **The contacts:** taken from the duty rota by shift, not one fixed person per department.
-- **The records:** kept in a system the hotel already audits, for as long as its data policy allows.
